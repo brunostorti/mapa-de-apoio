@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Mapa de Apoio</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#192d26;background:#f3f5ed}body{max-width:56rem;margin:auto;padding:clamp(1rem,5vw,3rem)}header{background:#17362a;color:#fff;border-radius:1.2rem;padding:clamp(1rem,4vw,2rem)}h1{font-size:clamp(2rem,7vw,4rem);line-height:1;margin:.4rem 0}header p{max-width:46ch}.tag{color:#c5e9ab;font-weight:700}form,article{background:white;border:1px solid #bac9bc;border-radius:.8rem;padding:1rem}form{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.85rem;align-items:end}label{display:grid;gap:.3rem;font-weight:650;flex:1 1 9rem}input,select,button{padding:.6rem .7rem;font:inherit;border:1px solid #586e62;border-radius:.4rem}input{min-width:0;width:100%;box-sizing:border-box}button{color:white;background:#20553d;font-weight:700;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.75rem}article h2{font-size:1.2rem;margin:.1rem 0 .6rem}article p{margin:.4rem 0}summary{cursor:pointer;margin:1rem 0}a{color:#20553d}
+</style></head><body>
+<header><span class="tag">DEMO · DADOS FICTÍCIOS</span><h1>Mapa de Apoio</h1><p>Uma busca de exemplo por serviços comunitários. Os resultados não representam serviços reais.</p></header>
+<main><form id="filters">
+<label>Buscar<input name="q" maxlength="100" placeholder="Ex.: Aurora"></label>
+<label>Município<select name="municipio"><option value="">Todos</option><option>Santo André</option><option>São Bernardo do Campo</option><option>São Caetano do Sul</option></select></label>
+<label>Categoria<select name="categoria"><option value="">Todas</option><option>Alimentação</option><option>Formação</option><option>Orientação</option></select></label>
+<button>Buscar</button></form>
+<p id="status" role="status"></p><div id="results" class="grid"></div>
+<details><summary>Como os dados foram tratados?</summary><p>O CSV passa por validação, normalização e remoção de duplicatas. <a href="/api/qualidade">Abrir relatório de qualidade (JSON)</a>.</p></details>
+<noscript>JavaScript é necessário para a busca; <a href="/api/servicos">consulte a API</a>.</noscript></main>
+<script>
+const form = document.querySelector('#filters'), statusLine = document.querySelector('#status'), box = document.querySelector('#results');
+let pending;
+async function render() {
+  if (pending) pending.abort();
+  const controller = new AbortController();
+  pending = controller;
+  statusLine.textContent = 'Buscando…';
+  box.replaceChildren();
+  try {
+    const res = await fetch('/api/servicos?' + new URLSearchParams(new FormData(form)), {signal:controller.signal});
+    if (!res.ok) throw new Error('consulta');
+    const data = await res.json();
+    if (pending !== controller) return;
+    statusLine.textContent = data.total ? data.total + (data.total === 1 ? ' resultado fictício' : ' resultados fictícios') : 'Nenhum resultado. Tente outros filtros.';
+    for (const item of data.resultados) {
+      const card = document.createElement('article');
+      for (const [tag,value] of [['h2',item.nome],['p',item.categoria + ' · ' + item.modalidade],['p',item.municipio],['p','Origem sintética: ' + item.origem]]) {
+        const el = document.createElement(tag); el.textContent = value; card.append(el);
+      }
+      box.append(card);
+    }
+  } catch (error) {
+    if (pending === controller && error.name !== 'AbortError') statusLine.textContent = 'Não foi possível buscar. Tente novamente.';
+  }
+}
+form.addEventListener('submit', event => { event.preventDefault(); render(); });
+render();
+</script></body></html>

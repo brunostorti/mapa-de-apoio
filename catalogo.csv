@@ -1,0 +1,9 @@
+id,nome,categoria,municipio,modalidade,origem
+apoio-01, Estação Aurora ,Alimentação,Santo André,presencial,fixture-a
+apoio-02,Oficina Janela,Formação,São Bernardo do Campo,híbrido,fixture-a
+apoio-03,Guia Ponte,Orientação,São Caetano do Sul,remoto,fixture-b
+apoio-04,Casa Horizonte,Orientação,Santo André,presencial,fixture-b
+apoio-05,Estacao Aurora,alimentacao,Santo Andre,presencial,fixture-b
+apoio-02,Oficina Janela II,formação,São Bernardo do Campo,híbrido,fixture-b
+apoio-06,,Alimentação,São Bernardo do Campo,remoto,fixture-b
+apoio-07,Centro Farol,Alimentação,São Bernardo do Campo,presencial,fixture-b
